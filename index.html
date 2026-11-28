@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skates: Price Calculator</title>
+<meta name="description" content="Skates D2R game hosting price calculator. All prices in FG.">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/tab-64.png">
+<link rel="apple-touch-icon" href="assets/tab-180.png">
+<link rel="preload" href="assets/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/cinzel-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Hanken Grotesk";src:url(assets/hanken-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Cinzel";src:url(assets/cinzel-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
+:root{color-scheme:dark;--bg:#0b0507;--panel:#1a0a10;--panel2:#24101a;--panel-3:#2e1622;--sunken:#10060a;--border:rgba(224,166,124,.3);--border-soft:rgba(224,166,124,.2);--text:#f1dbd2;--text-dim:#c2a9b4;--faint:#a08a92;--accent:#e0a67c;--accent-strong:#f4e1c8;--accent-ink:#1c090e;--accent-dim:#3a1d1c;--accent-soft:rgba(224,166,124,.10);--accent-line:rgba(224,166,124,.40);--mag:#e05ac6;--mag2:#9c207b;--vio:#6a1f8a;--mag-soft:rgba(224,90,198,.14);--green:#72bd72;--green-soft:rgba(114,189,114,.12);--yellow:#e3c56b;--yellow-soft:rgba(227,197,107,.13);--red:#e2606b;--red-soft:rgba(226,96,107,.14);--cyan:#93aaea;--cyan-soft:rgba(147,170,234,.12);--purple:#b294ea;--purple-soft:rgba(178,148,234,.13);--sidebar:rgba(11,5,7,.55);--sidebar-active:#24101a;--shadow:0 18px 40px rgba(0,0,0,.55);--radius-s:0px;--radius:0px;--radius-l:0px;--font-ui:"Hanken Grotesk","Segoe UI",system-ui,-apple-system,sans-serif;--font-display:"Cinzel","Palatino Linotype","Book Antiqua",Georgia,serif;--font-mono:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;--bg2:var(--panel);--bg3:var(--panel2);--panel-2:var(--panel2);--red-bg:#3a141b;--row-h:38px}
+:root{--line:var(--border-soft);--line2:var(--border);--lilac:var(--text-dim);--bone:var(--text);--card:var(--panel)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#050304}
+body.sk-page{padding:16px;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:radial-gradient(70% 56% at 50% 0%,rgba(97,12,101,.42) 0%,rgba(68,21,73,0) 64%),linear-gradient(#1c090e,#0b0507 60%,#050304);background-color:#050304;color:var(--text);font-family:var(--font-ui);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:rgba(224,90,198,.35)}
+*{scrollbar-width:thin;scrollbar-color:rgba(224,90,198,.65) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:rgba(224,90,198,.65);border-radius:0;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-track{background:transparent}
+a{color:var(--accent-strong);text-decoration:none}
+a:hover{color:#fff;text-decoration:underline;text-decoration-color:var(--mag)}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+#content:focus,#content:focus-visible{outline:none}
+.sk-chains{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.5}
+.sk-chains g{transform-box:view-box;animation:sk-sway 9s ease-in-out infinite alternate}
+.sk-chains g:nth-child(1){transform-origin:330px 0}
+.sk-chains g:nth-child(2){transform-origin:850px 0;animation-delay:-4s}
+.sk-candle{position:fixed;bottom:-90px;width:330px;height:300px;z-index:1;pointer-events:none;background:radial-gradient(closest-side,rgba(187,95,63,.3),rgba(135,49,36,.14) 55%,transparent);animation:sk-flick 2.6s ease-in-out infinite}
+.sk-candle.l{left:-110px}
+.sk-candle.r{right:-110px;animation-delay:-1.1s}
+.sk-vig{position:fixed;inset:0;box-shadow:inset 0 0 170px 46px #000;pointer-events:none;z-index:2}
+.sk-frame{position:fixed;inset:10px;border:1px solid var(--border);z-index:3;pointer-events:none}
+.sk-frame::before{content:"";position:absolute;inset:4px;border:1px solid rgba(224,166,124,.1)}
+.sk-frame i{position:absolute;width:9px;height:9px;background:radial-gradient(#fad1ee,#cc32ad 45%,#610c65);transform:rotate(45deg);box-shadow:0 0 14px #cc32ad}
+.sk-frame i:nth-child(1){left:-5px;top:-5px}
+.sk-frame i:nth-child(2){right:-5px;top:-5px}
+.sk-frame i:nth-child(3){left:-5px;bottom:-5px}
+.sk-frame i:nth-child(4){right:-5px;bottom:-5px}
+.sk-cop{background:linear-gradient(180deg,#f4e1c8 0%,#e0a67c 32%,#c56f49 64%,#8a3a24 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 9px rgba(190,50,36,.6))}
+.sk-flare{height:9px;width:78%;position:relative;flex:none}
+.sk-flare::before{content:"";position:absolute;left:0;right:0;top:4px;height:1px;background:linear-gradient(90deg,transparent,var(--mag2) 22%,#f3b6f5 50%,var(--vio) 78%,transparent)}
+.sk-flare::after{content:"";position:absolute;left:18%;right:18%;top:0;height:9px;background:radial-gradient(closest-side,rgba(224,90,198,.75),transparent);filter:blur(3px);animation:sk-flare 4s ease-in-out infinite}
+#app{position:relative;z-index:4;flex:1;min-height:0;display:grid;grid-template-columns:244px minmax(0,1fr);grid-template-rows:56px minmax(0,1fr);overflow:hidden}
+.nav-brand{flex:none;display:flex;flex-direction:column;align-items:center;gap:11px;padding:20px 8px 8px;margin:0 -10px 8px}
+.nav-brand a{display:block;border-radius:50%}
+.nav-logo{display:block;width:150px;height:150px;flex:none;border-radius:50%;background:#000;box-shadow:0 0 0 1px rgba(224,166,124,.5),0 0 26px rgba(204,50,173,.4)}
+.wordmark{font:700 12px/1 var(--font-display);letter-spacing:.42em;padding-left:.42em;white-space:nowrap}
+.wordmark span{color:var(--mag);margin:0 .3em;text-shadow:0 0 12px var(--mag);-webkit-text-fill-color:currentColor}
+#content{grid-column:2;grid-row:2;position:relative;min-width:0;overflow:auto;padding:26px 32px 40px;background:rgba(11,5,7,.3);scroll-padding-top:16px}
+.viewtitle{font:700 19px/1.3 var(--font-display);letter-spacing:.26em;text-transform:uppercase;color:var(--accent);text-shadow:0 0 14px rgba(190,50,36,.55);margin:0 0 16px}
+.viewtitle:not(:has(*)){background:linear-gradient(180deg,#f4e1c8 0%,#e0a67c 32%,#c56f49 64%,#8a3a24 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 9px rgba(190,50,36,.6))}
+.viewtitle .sk-cop{text-shadow:none}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));margin-bottom:22px;background:var(--panel);border:1px solid var(--border-soft);overflow:hidden}
+.kpi-card{position:relative;min-width:0;padding:16px 18px 15px;border-left:1px solid var(--border-soft)}
+.kpi-card:first-child{border-left:0}
+.kpi-label{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--text-dim);font-size:12.5px;font-weight:500;text-transform:none;letter-spacing:0}
+.kpi-main{display:block;margin-top:8px;white-space:nowrap;font:500 28px/1.05 var(--font-display);letter-spacing:.03em;font-variant-numeric:lining-nums tabular-nums;color:var(--text)}
+.kpi-sub{margin-top:5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--faint);font-size:12px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;background:var(--panel);border:1px solid var(--border-soft);border-radius:0}
+.seg-item{display:inline-flex;align-items:center;gap:7px;padding:5px 7px;border:0;border-radius:0;background:transparent;color:var(--text-dim);font:500 9.5px/1.3 var(--font-display);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:border-color .25s,color .25s,box-shadow .25s,background .25s,filter .25s,transform .25s}
+.seg-item:hover{color:var(--text);background:var(--panel2);border:0;box-shadow:none}
+.seg-item.on{background:transparent;color:#fff;box-shadow:inset 0 -1px 0 var(--mag);text-shadow:0 0 12px var(--mag)}
+.tablewrap{overflow-x:auto;border:1px solid var(--border-soft);background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+thead th{position:sticky;top:0;background:var(--panel);color:var(--text-dim);text-align:left;padding:10px 12px;font-size:12px;font-weight:600;border-bottom:1px solid var(--border-soft);white-space:nowrap}
+tbody tr{height:var(--row-h);border-bottom:1px solid var(--border-soft)}
+tbody tr:last-child{border-bottom:0}
+tbody tr:hover{background:rgba(224,90,198,.06)}
+tbody td{padding:7px 12px;overflow:hidden;text-overflow:ellipsis;max-width:280px}
+tbody td.wrap{white-space:normal}
+button,input,select,textarea{font-family:inherit;font-size:13.5px;color:var(--text);background:var(--panel2);border:1px solid var(--border-soft);border-radius:0;padding:6px 11px;line-height:1.3}
+input,select,textarea{background:var(--sunken);caret-color:var(--mag)}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+input[type=checkbox],input[type=radio]{accent-color:var(--mag);padding:0}
+input:focus,select:focus,textarea:focus{border-color:var(--mag);box-shadow:0 0 0 3px var(--mag-soft)}
+input:-webkit-autofill{-webkit-text-fill-color:var(--text);-webkit-box-shadow:0 0 0 1000px var(--sunken) inset;transition:background-color 99999s}
+select option{background:var(--panel);color:var(--text)}
+button{background:transparent;color:var(--text-dim);font-family:var(--font-display);font-weight:500;font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding:7px 14px;cursor:pointer;transition:border-color .25s,color .25s,box-shadow .25s,background .25s,filter .25s,transform .25s}
+button:hover{background:transparent;border-color:var(--mag);color:#fff;box-shadow:0 0 18px rgba(224,90,198,.3);text-decoration:none}
+button:disabled,button:disabled:hover{border-color:var(--border-soft);color:var(--text-dim);box-shadow:none;opacity:.45;cursor:not-allowed}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--border);box-shadow:inset 2px 0 0 var(--mag),-8px 0 16px -9px rgba(224,90,198,.7),var(--shadow);max-width:calc(100vw - 32px);padding:0}
+dialog::backdrop{background:rgba(5,3,4,.62)}
+.sk-price{font:600 18px/1.3 var(--font-ui);letter-spacing:0;color:var(--accent-strong);margin:8px 0;font-variant-numeric:tabular-nums}
+.sk-price.err{font:400 13px/1.45 var(--font-ui);letter-spacing:0;color:var(--red)}
+.sk-sec{margin:22px 0 10px;font:700 12px/1.45 var(--font-display);letter-spacing:.24em;text-transform:uppercase;color:var(--accent)}
+.sk-sec::before{content:"";display:inline-block;width:7px;height:7px;margin-right:10px;border-radius:50%;vertical-align:1px;background:var(--accent);box-shadow:0 0 10px var(--accent),0 -4px 8px rgba(224,166,124,.6);animation:sk-flick 1.8s infinite}
+@media (max-width:719px){body.sk-page{padding:8px}
+#app{grid-template-columns:minmax(0,1fr);grid-template-rows:56px minmax(0,1fr)}
+#content{grid-column:1;padding:16px;max-width:calc(100vw - 16px)}
+.nav-brand{display:none}
+button,.seg-item{min-height:44px}
+input,select,textarea{font-size:16px;padding:9px 12px}
+input:not([type=checkbox]):not([type=radio]){min-height:44px}
+.kpi-grid{grid-template-columns:repeat(2,1fr)}
+.kpi-card:nth-child(odd){border-left:0}
+.kpi-card{border-top:1px solid var(--border-soft)}
+.sk-frame{inset:4px}
+.sk-vig{box-shadow:inset 0 0 70px 16px #000}
+.sk-candle{width:200px;height:190px;bottom:-60px}}
+@media print{body.sk-page{height:auto;overflow:visible}
+#app{display:block;overflow:visible}
+.sk-frame,.sk-vig{display:none}
+#content{overflow:visible}}
+.po-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,max-content));gap:12px 22px;align-items:center;margin:6px 0 14px}
+.po-ctl{display:flex;flex-direction:column;gap:6px}
+.po-ctl>b{font:600 11px/1.3 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim)}
+.po-ctl .seg-item{font-size:11px;padding:6px 10px}
+.po-switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font:500 13px/1.3 var(--font-ui);color:var(--text);user-select:none}
+.po-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.po-switch i{position:relative;flex:none;width:42px;height:20px;border:1px solid var(--border);background:var(--sunken);transition:border-color .2s,box-shadow .2s}
+.po-switch i::after{content:"";position:absolute;left:4px;top:4px;width:10px;height:10px;background:var(--faint);transform:rotate(45deg);transition:left .25s,background .25s}
+.po-switch input:checked+i{border-color:var(--mag);box-shadow:0 0 12px var(--mag-soft),inset 0 0 8px var(--mag-soft)}
+.po-switch input:checked+i::after{left:26px;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.po-switch input:focus-visible+i{outline:1px solid var(--mag);outline-offset:3px}
+.po-switch.off{cursor:default;opacity:.55}
+.po-slots{display:flex;flex-wrap:wrap;gap:6px}
+.po-slot{width:44px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--border-soft);background:var(--sunken);color:var(--faint);cursor:pointer;font:700 15px/1 var(--font-display);padding:0}
+.po-slot small{font:600 8.5px/1 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
+.po-slot.f{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-strong)}
+.po-slot.b{border-color:var(--mag);background:var(--mag-soft);color:#fff;box-shadow:0 0 12px var(--mag-soft)}
+.po-slot:focus-visible{outline:1px solid var(--mag);outline-offset:2px}
+.po-team{font-size:13px;color:var(--text-dim);margin-top:2px}
+.po-terms .kpi-card.best{box-shadow:inset 0 -2px 0 var(--mag)}
+.po-terms .kpi-sub b{color:var(--accent-strong);font-weight:600}
+.po-tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.po-tbl th{font:600 11px/1.3 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);text-align:right;padding:9px 12px;border-bottom:1px solid var(--border-soft);white-space:nowrap}
+.po-tbl td{padding:9px 12px;text-align:right;border-bottom:1px solid rgba(224,166,124,.08);white-space:nowrap}
+.po-tbl th:first-child,.po-tbl td:first-child{text-align:left}
+.po-tbl tr.on td{background:var(--mag-soft)}
+.po-tbl td.y{color:var(--accent-strong);font-weight:600}
+.po-tag{display:inline-block;margin-left:8px;font:600 10px/1.4 var(--font-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--mag);border:1px solid var(--mag-soft);padding:0 6px}
+.po-terms-list{margin:0;padding-left:18px}
+.po-terms-list li{font-size:14px;line-height:1.55;margin:4px 0;color:var(--text)}
+@media (max-width:640px){.po-tbl{font-size:13px}
+.po-tbl th,.po-tbl td{padding:8px 8px}
+.po-slots{gap:4px}
+.po-slot{width:38px;height:44px}}
+.np-team{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin:14px 0 6px;padding:14px 16px;border:1px solid var(--border-soft);background:var(--sunken)}
+.np-team-note{flex:1 1 260px;margin:0;font-size:13px;line-height:1.5;color:var(--text-dim)}
+.np-slider{margin:6px 0 16px}
+.np-slider label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+.np-slider label b{font:600 11px/1.3 var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim)}
+.np-slider label span{font:700 18px/1.2 var(--font-display);color:var(--accent-strong);font-variant-numeric:tabular-nums}
+.np-slider input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer;margin:0}
+.np-slider input[type=range]::-webkit-slider-runnable-track{height:6px;background:linear-gradient(90deg,var(--mag-soft),var(--accent-soft));border:1px solid var(--border)}
+.np-slider input[type=range]::-moz-range-track{height:6px;background:linear-gradient(90deg,var(--mag-soft),var(--accent-soft));border:1px solid var(--border)}
+.np-slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;background:var(--accent);border:1px solid var(--mag);transform:rotate(45deg);box-shadow:0 0 12px var(--mag),0 0 4px var(--accent)}
+.np-slider input[type=range]::-moz-range-thumb{width:16px;height:16px;background:var(--accent);border:1px solid var(--mag);border-radius:0;transform:rotate(45deg);box-shadow:0 0 12px var(--mag),0 0 4px var(--accent)}
+.np-slider input[type=range]:focus-visible{outline:1px solid var(--mag);outline-offset:4px}
+.np-ticks{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint);margin-top:4px;font-variant-numeric:tabular-nums}
+.np-min{margin:-8px 0 12px;font-size:12.5px;color:var(--text-dim)}
+.np-deal{margin:4px 0 14px;padding:18px 20px;max-width:900px;border:1px solid var(--border-soft);background:var(--sunken);box-shadow:inset 3px 0 0 var(--mag)}
+.np-deal-say{margin:0 0 14px;font-size:17px;line-height:1.55;color:var(--text-dim)}
+.np-deal-say b{color:var(--text);font-weight:700}
+.np-deal-sum{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px 32px}
+.np-deal-get{margin:0;font:700 18px/1 var(--font-display);color:var(--text-dim)}
+.np-deal-n{font-size:clamp(34px,7vw,52px);color:var(--accent-strong);text-shadow:0 0 18px var(--mag-soft);font-variant-numeric:tabular-nums}
+.np-deal-fg{display:flex;flex-direction:column;align-items:flex-end;margin:0;font-size:12.5px;line-height:1.6;color:var(--text-dim);font-variant-numeric:tabular-nums}
+.np-deal-price{font:700 28px/1.3 var(--font-display);color:var(--accent-strong)}
+@media (max-width:560px){.np-deal-fg{align-items:flex-start}}
+.np-tbl tr[data-h]{cursor:pointer}
+.np-tbl tr[data-h]:hover td{background:rgba(224,166,124,.05)}
+.np-sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 32px;max-width:900px}
+.np-two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+.np-len tr[data-len]{cursor:pointer}
+.np-len tr[data-len]:hover td{background:rgba(224,166,124,.05)}
+.np-len tr.np-off td{color:var(--faint);font-size:12.5px}
+@media (max-width:860px){.np-two{grid-template-columns:minmax(0,1fr)}}
+#app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#content{grid-column:1;grid-row:1}
+.wrap{max-width:900px;margin:0 auto}
+.po-terms .kpi-sub{white-space:normal}
+.wrap .nav-brand{display:flex;margin:0 0 18px;padding:0}
+.wrap .viewtitle{text-align:center}
+.kinds{margin:6px 0 12px}
+.sk-note{margin:0 0 8px;font-size:13px;line-height:1.5;color:var(--text-dim)}
+@keyframes sk-sway{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+@keyframes sk-flick{0%,100%{opacity:.85}22%{opacity:.6}40%{opacity:1}63%{opacity:.7}81%{opacity:.95}}
+@keyframes sk-flare{50%{opacity:.35;transform:scaleX(.6)}}
+</style>
+</head>
+<body class="sk-page">
+<svg class="sk-chains" viewBox="0 0 1180 690" preserveAspectRatio="none" aria-hidden="true">
+  <g><line x1="330" y1="-10" x2="70" y2="600" stroke="#2b2230" stroke-width="7" stroke-linecap="round" stroke-dasharray="12 7"/><line x1="330" y1="-10" x2="70" y2="600" stroke="#4d3f52" stroke-width="2" stroke-dasharray="6 13" stroke-dashoffset="3"/></g>
+  <g><line x1="850" y1="-10" x2="1110" y2="600" stroke="#2b2230" stroke-width="7" stroke-linecap="round" stroke-dasharray="12 7"/><line x1="850" y1="-10" x2="1110" y2="600" stroke="#4d3f52" stroke-width="2" stroke-dasharray="6 13" stroke-dashoffset="3"/></g>
+</svg>
+<div class="sk-candle l" aria-hidden="true"></div><div class="sk-candle r" aria-hidden="true"></div>
+<div class="sk-vig" aria-hidden="true"></div>
+<div class="sk-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="app">
+<main id="content" tabindex="0">
+<div class="wrap">
+<header class="nav-brand">
+<img class="nav-logo" src="assets/logo.png" width="150" height="150" alt="Skates Gamehosting">
+<div class="wordmark"><b class="sk-cop">SKATES</b><span>&#9670;</span><b class="sk-cop">D2R</b></div>
+<div class="sk-flare"></div>
+</header>
+<h1 class="viewtitle"><span class="sk-cop">PRICE CALCULATOR</span></h1>
+<div id="calc"></div>
+<noscript><p class="sk-note">This page needs JavaScript.</p></noscript>
+</div>
+</main>
+</div>
+<script>
+(function () {
+"use strict";
+  var CREDIT_SCALE = 10;
+var DATA = {"credits":{"pricing":{"fixed":[[1,500],[2,833],[3,1000],[4,1000],[5,1250],[6,1500],[7,1750],[8,2000],[9,2250],[10,2500],[11,2695],[12,2880],[13,3055],[14,3220],[15,3375],[16,3520],[17,3655],[18,3780],[19,3895],[20,4000],[21,4174],[22,4345],[23,4514],[24,4680],[25,4844],[26,5005],[27,5164],[28,5320],[29,5474],[30,5625],[31,5774],[32,5920],[33,6064],[34,6205],[35,6344],[36,6480],[37,6614],[38,6745],[39,6874],[40,7000],[41,7175],[42,7350],[43,7525],[44,7700],[45,7875],[46,8050],[47,8225],[48,8400],[49,8575],[50,8750],[51,8925],[52,9100],[53,9275],[54,9450],[55,9625],[56,9800],[57,9975],[58,10150],[59,10325],[60,10500],[61,10675],[62,10850],[63,11025],[64,11200],[65,11375],[66,11550],[67,11725],[68,11900],[69,12075],[70,12250],[71,12425],[72,12600],[73,12775],[74,12950],[75,13125],[76,13300],[77,13475],[78,13650],[79,13825],[80,14000],[81,14175],[82,14350],[83,14525],[84,14700],[85,14875],[86,15050],[87,15225],[88,15400],[89,15575],[90,15750],[91,15925],[92,16100],[93,16275],[94,16450],[95,16625],[96,16800],[97,16975],[98,17150],[99,17325],[100,17500],[101,17675],[102,17850],[103,18025],[104,18200],[105,18375],[106,18550],[107,18725],[108,18900],[109,19075],[110,19250],[111,19425],[112,19600],[113,19775],[114,19950],[115,20125],[116,20300],[117,20475],[118,20650],[119,20825],[120,21000],[121,21175],[122,21350],[123,21525],[124,21700],[125,21875],[126,22050],[127,22225],[128,22400],[129,22575],[130,22750],[131,22925],[132,23100],[133,23275],[134,23450],[135,23625],[136,23800],[137,23975],[138,24150],[139,24325],[140,24500],[141,24675],[142,24850],[143,25025],[144,25200],[145,25375],[146,25550],[147,25725],[148,25900],[149,26075],[150,26250],[151,26425],[152,26600],[153,26775],[154,26950],[155,27125],[156,27300],[157,27475],[158,27650],[159,27825],[160,28000],[161,28175],[162,28350],[163,28525],[164,28700],[165,28875],[166,29050],[167,29225],[168,29400],[169,29575],[170,29750],[171,29925],[172,30100],[173,30275],[174,30450],[175,30625],[176,30800],[177,30975],[178,31150],[179,31325],[180,31500],[181,31675],[182,31850],[183,32025],[184,32200],[185,32375],[186,32550],[187,32725],[188,32900],[189,33075],[190,33250],[191,33425],[192,33600],[193,33775],[194,33950],[195,34125],[196,34300],[197,34475],[198,34650],[199,34825],[200,35000]]},"expiry_options":[{"days":1,"label":"1 day","factor":0.45,"max_hours":24},{"days":3,"label":"3 days","factor":0.5,"max_hours":72},{"days":7,"label":"1 week","factor":0.55,"max_hours":168},{"days":14,"label":"2 weeks","factor":0.62,"max_hours":200},{"days":30,"label":"1 month","factor":0.7,"max_hours":200},{"days":60,"label":"2 months","factor":0.82,"max_hours":200},{"days":90,"label":"3 months","factor":0.9,"max_hours":200},{"days":180,"label":"6 months","factor":1.0,"max_hours":200}]},"memberships":{"v":1,"terms":[1,3,6,12],"team":{"max_slots":7,"round_small_below":10000,"round_small":100,"round":1000,"barb_credits":15,"filler_credits":10,"full_credits":75},"packages":[{"id":"d24","span_h":24,"kind":"dedicated","label":"24/7 Dedicated","prices":{"5":[55000,150000,265000,475000],"1":[38000,100000,180000,325000]}},{"id":"u24","span_h":24,"kind":"undedicated","label":"24/7 Undedicated","prices":{"5":[34000,90000,165000,295000],"1":[23000,60000,110000,195000]}},{"id":"d8","span_h":8,"kind":"dedicated","label":"8h/Day Dedicated","prices":{"5":[29000,80000,140000,250000],"1":[20000,55000,100000,175000]}},{"id":"u8","span_h":8,"kind":"undedicated","label":"8h/Day Undedicated","prices":{"5":[19000,50000,90000,165000],"1":[13000,35000,60000,110000]}},{"id":"u4","span_h":4,"kind":"undedicated","label":"4h/Day Undedicated","prices":{"5":[13000,36000,65000,115000],"1":[9000,23000,42000,75000]}},{"id":"u2","span_h":2,"kind":"undedicated","label":"2h/Day Undedicated","prices":{"5":[9000,25000,45000,80000],"1":[6000,17000,31000,55000]}}],"note":"Plan 8 (2026-11-22). prices[seats] = FG for barb + 6 per term in `terms` order; a smaller team pays price x tokens/h / full_tokens."}};
+var st = { barb: true, fillers: 6 };
+var ctx = { st: st, packs: DATA, M: DATA.memberships };
+  function load(key, ok) { try { var v = JSON.parse(localStorage.getItem(key)); return ok(v) ? v : null; } catch (e) { return null; } }
+  function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {  } }
+  var t = load("sk-np-team", function (v) { return v && typeof v.barb === "boolean" && v.fillers >= 0 && v.fillers <= 7; });
+  if (t) { st.barb = t.barb; st.fillers = t.fillers; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); }
+  function n(x) { return Number(x).toLocaleString("en-US"); }
+function money(fg) { return n(Math.round(fg)) + " FG"; }
+  function weight() { return (st.barb ? ctx.M.team.barb_credits : 0) + st.fillers * ctx.M.team.filler_credits; }
+  function perHour() { return weight() * CREDIT_SCALE; }
+  function fullHour() { return ctx.M.team.full_credits * CREDIT_SCALE; }
+  function teamName() { return (st.barb ? "Barb + " : "") + st.fillers + (st.fillers === 1 ? " filler" : " fillers"); }
+  function seg(items, on, attr) {
+    return '<div class="seg" role="group">' + items.map(function (it) {
+      return '<button type="button" class="seg-item' + (String(it[0]) === String(on) ? " on" : "") + '" ' + attr + '="' + it[0] + '"' +
+        ' aria-pressed="' + (String(it[0]) === String(on)) + '">' + esc(it[1]) + "</button>";
+    }).join("") + "</div>";
+  }
+  function slotsHtml(barb, fillers, max, isOff) {
+    var h = "";
+    for (var i = 0; i < max; i++) {
+      var b = barb && i === 0, f = barb ? (i >= 1 && i <= fillers) : (i < fillers), off = !!(isOff && isOff(i));
+      h += '<button type="button" class="po-slot' + (b ? " b" : f ? " f" : "") + '" data-slot="' + i + '" aria-label="slot ' + (i + 1) + '"' + (off ? " disabled" : "") + ">" +
+        (b ? "B" : f ? "F" : "&middot;") + "<small>" + (b ? "barb" : f ? "filler" : "free") + "</small></button>";
+    }
+    return h;
+  }
+  function slotPick(barb, fillers, i, max) {
+    if (i === 0) { barb = !barb; if (barb && fillers > max - 1) fillers = max - 1; }
+    else { var k = barb ? i : i + 1; fillers = fillers === k ? k - 1 : k; }
+    if (fillers < 0) fillers = 0;
+    if (!barb && fillers < 1) fillers = 1;
+    return { barb: barb, fillers: fillers };
+  }
+  function slots() { return slotsHtml(st.barb, st.fillers, ctx.M.team.max_slots); }
+  function clickSlot(i) {
+    var r = slotPick(st.barb, st.fillers, i, ctx.M.team.max_slots);
+    st.barb = r.barb; st.fillers = r.fillers;
+    save("sk-np-team", { barb: st.barb, fillers: st.fillers });
+  }
+  function teamBlock(note) {
+    return '<div class="np-team"><div class="po-ctl"><b>Your team</b><div class="po-slots">' + slots() + '</div><div class="po-team">' +
+      esc(teamName()) + " &middot; " + n(perHour()) + " credits / hour</div></div>" +
+      '<p class="np-team-note">' + note + "</p></div>";
+  }
+  function rules(extra) {
+    return '<h3 class="sk-sec">Rules &amp; terms</h3><ul class="po-terms-list">' + extra.concat([
+      "Each registered player signs up with 1 Battletag. Solo = 1 Battletag; the 5-player plan = up to 5.",
+      "Other players may join, but at least 1 registered Battletag must be in the game, or the session is forfeited.",
+      "If the service ends because of a full fleet ban, platform issues or loss of service capability, refunds are not guaranteed.",
+      "After a reset there may be a wait with no teams available. Dedicated members get ready teams first, then the longest terms.",
+    ]).map(function (li) { return "<li>" + li + "</li>"; }).join("") + "</ul>";
+  }
+window.SkatesPricing = { ctx: ctx, esc: esc, n: n, money: money, unitMoney: money, seg: seg, teamBlock: teamBlock,
+  teamName: teamName, perHour: perHour, fullHour: fullHour, weight: weight, rules: rules, clickSlot: clickSlot };
+})();
+
+(function () {
+  "use strict";
+  var P = window.SkatesPricing, ctx = P.ctx, st = ctx.st;
+  var CONFIRMED_LENGTHS = [
+    { days: 1, label: "1 day", factor: 0.45, max_hours: 24 }, { days: 3, label: "3 days", factor: 0.50, max_hours: 72 },
+    { days: 7, label: "1 week", factor: 0.55, max_hours: 168 }, { days: 14, label: "2 weeks", factor: 0.62, max_hours: 200 },
+    { days: 30, label: "1 month", factor: 0.70, max_hours: 200 }, { days: 60, label: "2 months", factor: 0.82, max_hours: 200 },
+    { days: 90, label: "3 months", factor: 0.90, max_hours: 200 }, { days: 180, label: "6 months", factor: 1.00, max_hours: 200 },
+  ];
+  var SIZES = [1, 5, 10, 20, 40, 60, 100, 200];
+  var curve = null, maxH = 1, lengths = null;
+  st.h = 10; st.len = lengths ? lengths.length - 1 : 7;
+  function prepare() {
+    var src = ctx.packs.credits && ctx.packs.credits.pricing ? ctx.packs.credits : ctx.packs.flex;
+    if (!src || !src.pricing || !Array.isArray(src.pricing.fixed)) throw new Error("PRICE-CREDITS-CURVE");
+    curve = {};
+    src.pricing.fixed.forEach(function (r) { if (Array.isArray(r) && r[0] > 0 && r[1] > 0) { curve[r[0]] = r[1]; if (r[0] > maxH) maxH = r[0]; } });
+    for (var h = 1; h <= maxH; h++) if (curve[h] === undefined) throw new Error("PRICE-CREDITS-GAP-" + h);
+    lengths = Array.isArray(src.expiry_options) && src.expiry_options.length ? src.expiry_options : CONFIRMED_LENGTHS;
+    st.len = lengths.length - 1;
+  }
+  function cap(opt) { return Math.min(maxH, opt.max_hours || maxH); }
+  function floorHours() { return Math.ceil(P.fullHour() / P.perHour()); }
+  function price(h, opt) {
+    if (opt.factor === 1) return curve[h];
+    var x = curve[h] * Math.round(opt.factor * 1000);          
+    return Math.max(curve[1], Math.floor((x + 5000) / 10000) * 10);
+  }
+  function creditsPrice(credits, opt) {
+    var per = P.fullHour(), low = Math.floor(credits / per), over = credits - low * per;
+    if (!over) return price(low, opt);
+    var x = (curve[low] * per + (curve[low + 1] - curve[low]) * over) * Math.round(opt.factor * 1000);   
+    var fg = Math.floor((x + 5000 * per) / (10000 * per)) * 10;
+    return Math.min(Math.max(fg, price(low, opt)), price(low + 1, opt));
+  }
+  function clamp() {
+    var low = floorHours(), top = cap(lengths[st.len]);
+    if (st.h < low) st.h = low;
+    if (st.h > top) st.h = top;
+  }
+  function hoursText(h) { return h + (h === 1 ? " hour" : " hours"); }
+  function teamWords() {
+    var fillers = st.fillers + (st.fillers === 1 ? " filler" : " fillers");
+    if (!st.barb) return fillers + " (no BO barb)";
+    return "1 BO barb" + (st.fillers ? " and " + fillers : "");
+  }
+  function quote() {
+    clamp();
+    var opt = lengths[st.len], credits = st.h * P.perHour();
+    return { hours: st.h, expiry: opt.label, team: teamWords(), credits: credits, fg: creditsPrice(credits, opt) };
+  }
+  function deal() {
+    var q = quote();
+    return '<div class="np-deal">' +
+      '<p class="np-deal-say">You’re buying <b>' + hoursText(q.hours) + "</b> with <b>" + P.esc(q.expiry) + "</b> expiry for <b>" + q.team + "</b></p>" +
+      '<div class="np-deal-sum">' +
+        '<p class="np-deal-get">= <span class="np-deal-n">' + P.n(q.credits) + "</span> credits</p>" +
+        '<p class="np-deal-fg"><span class="np-deal-price">' + P.money(q.fg) + "</span><span>" + P.unitMoney(q.fg / q.hours) + " per hour for this team</span><span>" +
+          P.unitMoney(q.fg / q.credits * 1000) + " per 1,000 credits</span></p>" +
+      "</div></div>";
+  }
+  function sizeTable() {
+    var opt = lengths[st.len], low = floorHours(), top = cap(opt);
+    var rows = SIZES.filter(function (h) { return h >= low && h <= top; }).map(function (h) {
+      var cr = h * P.perHour(), fg = creditsPrice(cr, opt);
+      return "<tr" + (h === st.h ? ' class="on"' : "") + ' data-h="' + h + '"><td>' + hoursText(h) + '</td><td class="y">' + P.n(cr) + "</td><td>" + P.money(fg) +
+        "</td><td>" + P.unitMoney(fg / h) + "</td></tr>";
+    }).join("");
+    return '<div class="tablewrap"><table class="po-tbl np-tbl" aria-label="Pack sizes">' +
+      "<tr><th>Hours</th><th>Credits</th><th>Price</th><th>Per hour</th></tr>" + rows + "</table></div>";
+  }
+  function lengthTable() {
+    var credits = st.h * P.perHour();
+    var rows = lengths.map(function (opt, i) {
+      var ok = st.h <= cap(opt);
+      return "<tr" + (i === st.len ? ' class="on"' : "") + (ok ? ' data-len="' + i + '"' : ' class="np-off"') + "><td>" + P.esc(opt.label) + "</td><td>" +
+        (ok ? P.money(creditsPrice(credits, opt)) : "max " + hoursText(cap(opt))) + "</td></tr>";
+    }).join("");
+    return '<div class="tablewrap"><table class="po-tbl np-tbl np-len" aria-label="Same pack, other lengths"><tr><th>Expiry</th><th>' +
+      hoursText(st.h) + "</th></tr>" + rows + "</table></div>";
+  }
+  function tables() { return '<div class="np-two">' + sizeTable() + lengthTable() + "</div>"; }
+  function put(id, key, value) { var el = document.getElementById(id); if (el) el[key] = value; }
+  function live() {
+    clamp();
+    var top = cap(lengths[st.len]);
+    put("npH", "max", top);
+    put("npH", "value", st.h);
+    put("npHLab", "textContent", hoursText(st.h));
+    put("npLLab", "textContent", lengths[st.len].label);
+    put("npHMax", "textContent", hoursText(top));
+    put("npOut", "innerHTML", deal());
+    put("npTables", "innerHTML", tables());
+  }
+  function render(_, buy) {
+    clamp();
+    var low = floorHours(), top = cap(lengths[st.len]);
+    return P.teamBlock("Set your team: tap the barb to switch it on or off, tap a filler to set how many. Barb 150 and each filler 100 credits an hour; the full team (barb + 6) is 750. The same team carries over to Memberships.") +
+      '<h3 class="sk-sec">Standard &middot; pay as you go</h3>' +
+      "<p>Slide how many hours you want and how long they last: you get the credits for them. Spend credits on any booking at that team's rate per hour. The sooner they expire, the cheaper they are, and the soonest-expiring credits are used first.</p>" +
+      '<div class="np-sliders">' +
+        '<div class="np-slider"><label for="npH"><b>Hours</b><span id="npHLab">' + hoursText(st.h) + "</span></label>" +
+          '<input type="range" id="npH" min="' + low + '" max="' + top + '" step="1" value="' + st.h + '">' +
+          '<div class="np-ticks"><span>' + hoursText(low) + '</span><span id="npHMax">' + hoursText(top) + "</span></div></div>" +
+        '<div class="np-slider"><label for="npL"><b>Expiry</b><span id="npLLab">' + P.esc(lengths[st.len].label) + "</span></label>" +
+          '<input type="range" id="npL" min="0" max="' + (lengths.length - 1) + '" step="1" value="' + st.len + '">' +
+          '<div class="np-ticks"><span>' + P.esc(lengths[0].label) + "</span><span>" + P.esc(lengths[lengths.length - 1].label) + "</span></div></div>" +
+      "</div>" +
+      (low > 1 ? '<p class="np-min">The smallest pack holds ' + P.n(P.fullHour()) + " credits: " + hoursText(low) + " with this team.</p>" : "") +
+      '<div id="npOut">' + deal() + "</div>" + (buy || "") +
+      '<div id="npTables">' + tables() + "</div>" +
+      P.rules([
+        "A booking costs credits per hour for the team you book: barb 150, each filler 100. Half credits round up.",
+        "Lowering the team mid-session refunds the unplayed time at the new rate; raising it charges the difference.",
+        "A pack can hold at most what one team can play before it runs out: 1 day up to 24 hours, 3 days up to 72 hours.",
+        "Credits that run out are gone, refunds included: a refund into credits that have already expired stays expired.",
+        "Book up to 3 hours at a time; when 1 hour is left you may extend by up to 2 more hours.",
+      ]);
+  }
+  function onClick(ev) {
+    var r = ev.target.closest ? ev.target.closest("tr[data-h],tr[data-len]") : null;
+    if (!r) return false;
+    if (r.hasAttribute("data-h")) st.h = Number(r.getAttribute("data-h"));
+    else { st.len = Number(r.getAttribute("data-len")); put("npL", "value", st.len); }
+    live();
+    return true;
+  }
+  function onInput(ev) {
+    if (ev.type !== "input" || !ev.target) return;
+    if (ev.target.id === "npH") { st.h = Number(ev.target.value); live(); }
+    else if (ev.target.id === "npL") { st.len = Number(ev.target.value); live(); }
+  }
+  function chosen() { clamp(); return { hours: st.h, days: lengths[st.len].days, barb: st.barb, fillers: st.fillers }; }
+  window.SkatesStandardView = { prepare: prepare, chosen: chosen, quote: quote, priceOf: price, creditsPriceOf: creditsPrice, render: render, onClick: onClick, onInput: onInput };
+})();
+
+
+(function () {
+  "use strict";
+  var P = window.SkatesPricing, ctx = P.ctx, st = ctx.st;
+  var SPANS = [[24, "24/7"], [8, "8h / day"], [4, "4h / day"], [2, "2h / day"]];
+  st.span = 8; st.ded = false; st.seats = 1; st.term = 0;
+  function roundTeam(x) {
+    var step = x < ctx.M.team.round_small_below ? ctx.M.team.round_small : ctx.M.team.round;
+    return Math.floor(x / step + 0.5) * step;
+  }
+  function teamPrice(base) { var w = P.weight(); return w === ctx.M.team.full_credits ? base : roundTeam(base * w / ctx.M.team.full_credits); }
+  function pkg(kind, span) {
+    var p = null;
+    ctx.M.packages.forEach(function (x) { if (x.kind === kind && x.span_h === span) p = x; });
+    return p;
+  }
+  function term() { return st.term < ctx.M.terms.length ? st.term : 0; }       
+  function termCards(p) {
+    var pr = p.prices[String(st.seats)].map(teamPrice), first = pr[0];
+    return '<div class="kpi-grid po-terms">' + pr.map(function (v, i) {
+      var m = ctx.M.terms[i], pm = v / m, save = Math.round((1 - pm / first) * 100);
+      return '<div class="kpi-card' + (i === pr.length - 1 ? " best" : "") + (i === term() ? " on" : "") + '" data-term="' + i +
+        '" role="button" tabindex="0" aria-pressed="' + (i === term()) + '"><span class="kpi-label">' + m + (m === 1 ? " month" : " months") +
+        '</span><span class="kpi-main">' + P.money(v) + '</span><div class="kpi-sub">' + P.money(pm) + " / month" +
+        (i ? " &middot; <b>&minus;" + save + "%</b>" : "") + "</div></div>";
+    }).join("") + "</div>";
+  }
+  function sheet(current) {
+    var head = "<tr><th>Package</th>" + ctx.M.terms.map(function (m) { return "<th>" + m + (m === 1 ? " month" : " months") + "</th>"; }).join("") + "</tr>";
+    var rows = ctx.M.packages.map(function (p) {
+      var on = p === current, pr = p.prices[String(st.seats)].map(teamPrice);
+      return "<tr" + (on ? ' class="on"' : "") + "><td>" + P.esc(p.label) + (p.kind === "dedicated" ? '<span class="po-tag">reserved team</span>' : "") + "</td>" +
+        pr.map(function (v, i) { return "<td" + (i === pr.length - 1 ? ' class="y"' : "") + ">" + P.money(v) + "</td>"; }).join("") + "</tr>";
+    }).join("");
+    return '<div class="tablewrap"><table class="po-tbl" aria-label="Membership prices">' + head + rows + "</table></div>";
+  }
+  function team() {
+    var hosted = document.body.getAttribute("data-page") === "my" && !(ctx.packs && ctx.packs.credits);
+    var note = "Pick the slots you want: tap the barb to switch it on or off, tap a filler to set how many. A smaller team pays less" +
+      (hosted ? "." : "; the same team carries over to Standard.");
+    var h = P.teamBlock(note);
+    return hosted ? h.replace(/ &middot; [\d,]+ credits \/ hour/, "") : h;
+  }
+  function render() {
+    var dedOk = st.span >= 8;
+    if (!dedOk) st.ded = false;
+    var p = pkg(st.ded ? "dedicated" : "undedicated", st.span);
+    if (!p) { console.error("[skates-site] PRICE-MEMBERSHIPS-PKG", st); return '<p class="sk-price err">membership prices unavailable (PRICE-MEMBERSHIPS-PKG)</p>'; }
+    return team() +
+      '<h3 class="sk-sec">Memberships</h3>' +
+      "<p>All you can play for a fixed term. <b>Dedicated</b> means a reserved team. <b>Undedicated</b> means the shared pool: high availability, not guaranteed.</p>" +
+      '<div class="po-controls">' +
+        '<div class="po-ctl"><b>Hours a day</b>' + P.seg(SPANS, st.span, "data-span") + "</div>" +
+        '<div class="po-ctl"><b>Dedicated</b><label class="po-switch' + (dedOk ? "" : " off") + '"><input type="checkbox" id="poDed"' +
+          (st.ded ? " checked" : "") + (dedOk ? "" : " disabled") + "><i></i><span>" +
+          (!dedOk ? "Off: 4h and 2h are shared pool only" : st.ded ? "On: reserved team" : "Off: shared pool") + "</span></label></div>" +
+        '<div class="po-ctl"><b>Players</b>' + P.seg([[1, "Solo"], [5, "Up to 5 players"]], st.seats, "data-seats") + "</div>" +
+      "</div>" + termCards(p) +
+      '<h3 class="sk-sec">All memberships &middot; ' + P.esc(P.teamName()) + " &middot; " + (st.seats === 1 ? "solo" : "up to 5 players") + "</h3>" +
+      sheet(p) +
+      P.rules([
+        "Undedicated members follow the regular booking terms: book up to 3 hours at a time; when 1 hour is left you may extend by up to 2 more hours, so up to 3 hours are always booked ahead.",
+        "Every term is a single payment and does not renew automatically.",
+      ]);
+  }
+  function onClick(ev) {
+    var b = ev.target.closest ? ev.target.closest("button[data-span],button[data-seats],[data-term]") : null;
+    if (!b) return false;
+    if (b.hasAttribute("data-term")) st.term = Number(b.getAttribute("data-term"));
+    else if (b.hasAttribute("data-span")) st.span = Number(b.getAttribute("data-span"));
+    else st.seats = Number(b.getAttribute("data-seats"));
+    ctx.draw();
+    return true;
+  }
+  function onInput(ev) { if (ev.type === "change" && ev.target && ev.target.id === "poDed") { st.ded = ev.target.checked; ctx.draw(); } }
+  function chosen() {
+    return { kind: st.ded && st.span >= 8 ? "dedicated" : "undedicated", span_h: st.span, seats: st.seats, term_months: ctx.M.terms[term()],
+      barb: st.barb, fillers: st.fillers };
+  }
+  function quote() {
+    var c = chosen(), p = pkg(c.kind, c.span_h);
+    return { fg: teamPrice(p.prices[String(c.seats)][term()]),
+      what: p.label + (c.kind === "dedicated" ? ", reserved team" : ", shared pool") + ", " + (c.seats === 1 ? "solo" : "up to 5 players") + ", " +
+        c.term_months + (c.term_months === 1 ? " month" : " months") + ", " + P.teamName() };
+  }
+  window.SkatesMembershipsView = { render: render, chosen: chosen, quote: quote, onClick: onClick, onInput: onInput };
+})();
+
+
+(function () {
+  "use strict";
+  var P = window.SkatesPricing, ctx = P.ctx, out = document.getElementById("calc"), view = "standard";
+  var VIEWS = { standard: window.SkatesStandardView, memberships: window.SkatesMembershipsView };
+  var TABS = [["standard", "Standard"], ["memberships", "Memberships"]];
+  function draw() { out.innerHTML = '<div class="kinds">' + P.seg(TABS, view, "data-view") + "</div>" + VIEWS[view].render(ctx); }
+  function click(ev) {
+    if (VIEWS[view].onClick(ev)) return;
+    var b = ev.target.closest ? ev.target.closest("button[data-view],button[data-slot]") : null;
+    if (!b) return;
+    if (b.hasAttribute("data-view")) view = b.getAttribute("data-view");
+    else P.clickSlot(Number(b.getAttribute("data-slot")));
+    draw();
+  }
+  function input(ev) { VIEWS[view].onInput(ev); }
+  ctx.draw = draw;
+  out.addEventListener("click", click);
+  out.addEventListener("input", input);
+  out.addEventListener("change", input);
+  VIEWS.standard.prepare();
+  draw();
+})();
+
+</script>
+</body>
+</html>
