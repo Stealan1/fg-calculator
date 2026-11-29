@@ -259,8 +259,6 @@ function money(fg) { return n(Math.round(fg)) + " FG"; }
   }
   function rules(extra) {
     return '<h3 class="sk-sec">Rules &amp; terms</h3><ul class="po-terms-list">' + extra.concat([
-      "Each registered player signs up with 1 Battletag. Solo = 1 Battletag; the 5-player plan = up to 5.",
-      "Other players may join, but at least 1 registered Battletag must be in the game, or the session is forfeited.",
       "If the service ends because of a full fleet ban, platform issues or loss of service capability, refunds are not guaranteed.",
       "After a reset there may be a wait with no teams available. Dedicated members get ready teams first, then the longest terms.",
     ]).map(function (li) { return "<li>" + li + "</li>"; }).join("") + "</ul>";
@@ -385,7 +383,6 @@ window.SkatesPricing = { ctx: ctx, esc: esc, n: n, money: money, unitMoney: mone
         "Lowering the team mid-session refunds the unplayed time at the new rate; raising it charges the difference.",
         "A pack can hold at most what one team can play before it runs out: 1 day up to 24 hours, 3 days up to 72 hours.",
         "Credits that run out are gone, refunds included: a refund into credits that have already expired stays expired.",
-        "Book up to 3 hours at a time; when 1 hour is left you may extend by up to 2 more hours.",
       ]);
   }
   function onClick(ev) {
@@ -468,6 +465,8 @@ window.SkatesPricing = { ctx: ctx, esc: esc, n: n, money: money, unitMoney: mone
       P.rules([
         "Undedicated members follow the regular booking terms: book up to 3 hours at a time; when 1 hour is left you may extend by up to 2 more hours, so up to 3 hours are always booked ahead.",
         "Every term is a single payment and does not renew automatically.",
+      "Each registered player signs up with 1 Battletag. Solo = 1 Battletag; the 5-player plan = up to 5.",
+      "Other players may join, but at least 1 registered Battletag must be in the game, or the session is forfeited.",
       ]);
   }
   function onClick(ev) {
